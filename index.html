@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumus — AI Operations Workspace for Export & B2B Teams</title>
+  <meta name="description" content="On-premise AI Operations Workspace unifying WhatsApp, Gmail, voice notes, Excel rate cards, and PDF quote generation for export & B2B teams." />
+  <link rel="icon" type="image/png" href="assets/lumus_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05070c;
+      --bg-elev: #0c1220;
+      --card: rgba(15, 23, 42, 0.72);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #34d399;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
+        radial-gradient(ellipse 60% 35% at 85% 25%, rgba(52, 211, 153, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(5, 7, 12, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; gap: 20px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      font-weight: 800; font-size: 17px; letter-spacing: 2px;
+    }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; color: var(--muted); font-size: 14px; font-weight: 500; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 14px;
+      border: 1px solid var(--border); cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #03101d; border-color: transparent;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 34px rgba(56, 189, 248, 0.42); }
+    .btn-glass { background: rgba(15, 23, 42, 0.7); color: var(--text); }
+    .btn-glass:hover { border-color: var(--border-strong); background: rgba(30, 41, 59, 0.8); }
+    .btn-green {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      color: #031912; border-color: transparent;
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.24);
+    }
+    .btn-green:hover { transform: translateY(-1px); }
+
+    /* Hero */
+    .hero { padding: 72px 0 56px; text-align: center; }
+    .kicker-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--accent); font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.9px;
+      margin-bottom: 22px;
+    }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    h1 {
+      font-size: clamp(34px, 5.4vw, 58px);
+      font-weight: 800; line-height: 1.09; letter-spacing: -0.03em;
+      max-width: 880px; margin: 0 auto 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: clamp(15.5px, 1.8vw, 18.5px);
+      color: var(--muted); max-width: 720px; margin: 0 auto 30px;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 14px; }
+    .hero-meta-link { font-size: 13px; color: var(--muted); margin-bottom: 34px; display: inline-block; }
+    .hero-meta-link a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+    .trust-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 26px;
+      font-size: 13px; color: #cbd5e1; margin-bottom: 42px;
+    }
+    .trust-strip span { display: inline-flex; align-items: center; gap: 7px; }
+    .check { color: var(--green); font-weight: 700; }
+
+    /* Window Frame */
+    .window-frame {
+      max-width: 960px; margin: 0 auto;
+      border-radius: 18px; overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: #090e1a;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65), 0 0 70px rgba(56, 189, 248, 0.12);
+    }
+    .window-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 16px; background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+    .win-dots { display: flex; gap: 7px; }
+    .win-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; background: #334155; }
+    .win-dots i:nth-child(1) { background: #f87171; }
+    .win-dots i:nth-child(2) { background: #fbbf24; }
+    .win-dots i:nth-child(3) { background: #34d399; }
+    .win-title { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); }
+    .window-frame video, .window-frame img { display: block; width: 100%; height: auto; }
+
+    /* Sections */
+    section { padding: 76px 0; }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 44px; }
+    .sec-kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+      letter-spacing: 1.8px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+    }
+    .sec-head h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .sec-head p { color: var(--muted); font-size: 15.5px; }
+
+    /* Bento Grid */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 26px; backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover { border-color: rgba(56, 189, 248, 0.32); transform: translateY(-2px); }
+    .card-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+    .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 14.5px; }
+
+    /* Interactive Showcase */
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 28px; }
+    .tab-btn {
+      padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer; transition: all 0.16s ease;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14); border-color: var(--accent); color: var(--text);
+    }
+    .showcase-grid {
+      display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px; align-items: center;
+    }
+    .showcase-points { display: flex; flex-direction: column; gap: 14px; }
+    .sp-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+    }
+    .sp-item h4 { font-size: 15px; color: var(--accent); margin-bottom: 5px; }
+    .sp-item p { font-size: 13.8px; color: var(--muted); }
+
+    /* ROI Calculator */
+    .roi-box {
+      background: linear-gradient(145deg, rgba(12, 36, 56, 0.72), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px; padding: 34px;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items: center;
+    }
+    .slider-row { margin-bottom: 20px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .slider-label span:last-child { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+    .roi-results {
+      background: rgba(5, 7, 12, 0.72); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .roi-metric-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .roi-metric-val { font-size: 30px; font-weight: 800; color: var(--green); font-family: 'JetBrains Mono', monospace; }
+    .roi-sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .roi-mini-val { font-size: 18px; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 920px; margin: 0 auto; }
+    .price-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .price-card.featured {
+      border-color: var(--accent);
+      box-shadow: 0 0 50px rgba(56, 189, 248, 0.12);
+    }
+    .price-tag {
+      font-size: 38px; font-weight: 800; margin: 12px 0 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .price-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; }
+    .price-list { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 28px; font-size: 14.2px; color: #e2e8f0; }
+    .price-list li::before { content: "✓"; color: var(--green); font-weight: 700; margin-right: 10px; }
+
+    /* Founder CTA */
+    .founder-card {
+      background: linear-gradient(135deg, rgba(12, 36, 56, 0.82), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px; padding: 36px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .founder-info { max-width: 620px; }
+    .founder-info h3 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .founder-info p { color: var(--muted); font-size: 14.5px; margin-bottom: 12px; }
+    .founder-creds { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0; color: var(--muted); font-size: 13px;
+    }
+    .foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .grid-2, .grid-3, .showcase-grid, .roi-box, .pricing-grid { grid-template-columns: 1fr; }
+      section { padding: 54px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <img src="assets/lumus_logo.png" alt="Lumus Logo" />
+        <span>LUMUS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#problem">Why Lumus</a>
+        <a href="#product">Product</a>
+        <a href="#roi">ROI Calculator</a>
+        <a href="#security">Security</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <a class="btn btn-primary" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%27d%20like%20to%20book%20a%2010-minute%20live%20demo%20of%20Lumus%20for%20our%20team." target="_blank" rel="noopener">
+        Book 10-Min Demo
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="kicker-pill"><span class="dot-live"></span> ON-PREMISE AI OPERATIONS FOR EXPORT &amp; B2B TEAMS</div>
+        <h1>Stop losing lakhs in WhatsApp, Gmail &amp; Excel chaos.</h1>
+        <p class="hero-sub">
+          One encrypted desktop &amp; mobile workspace unifying multiple WhatsApp profiles, Gmail/Zoho inboxes, English/Malayalam/Hindi voice notes, and PDF/Excel quote generation — with <strong>100% human approval</strong> before anything is sent.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%27d%20like%20to%20book%20a%2010-minute%20live%20demo%20of%20Lumus." target="_blank" rel="noopener">
+            Book 10-Min Live Demo (WhatsApp)
+          </a>
+          <a class="btn btn-glass" href="decks/Lumus_Executive_Deck.pdf" target="_blank" rel="noopener">
+            Download Executive Deck (PDF)
+          </a>
+        </div>
+        <div class="hero-meta-link">
+          Prefer Malayalam? <a href="decks/Lumus_Deck_Malayalam.pdf" target="_blank" rel="noopener">Download Malayalam Deck (PDF)</a>
+        </div>
+
+        <div class="trust-strip">
+          <span><b class="check">✓</b> Runs on Your Windows Office PC</span>
+          <span><b class="check">✓</b> AES-256-GCM Encrypted</span>
+          <span><b class="check">✓</b> Multi-WhatsApp &amp; Multi-Email</span>
+          <span><b class="check">✓</b> Anti-Ban Pacing Built-In</span>
+        </div>
+
+        <div class="window-frame">
+          <div class="window-bar">
+            <div class="win-dots"><i></i><i></i><i></i></div>
+            <div class="win-title">Lumus Desktop — Live Operations Workspace</div>
+            <div style="width:44px;"></div>
+          </div>
+          <video autoplay loop muted playsinline poster="assets/02_workspace_overview.png">
+            <source src="assets/lumus_demo.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE BOTTLENECK -->
+    <section id="problem">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">The Operational Bottleneck</div>
+          <h2>Built for teams that actually run on WhatsApp &amp; Email</h2>
+          <p>Traditional CRMs fail because export and trading staff don't have time to manually log WhatsApp voice notes, Bills of Lading, and Excel quotes.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-num">01 / MISSED DEALS</div>
+            <h3>Buried Buyer RFQs &amp; Vessel Cutoffs</h3>
+            <p>Urgent CIF/FOB quote requests and shipment updates get buried inside noisy WhatsApp groups, OTPs, and cluttered Gmail/Zoho inboxes.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">02 / WASTED PAYROLL</div>
+            <h3>2+ Hours/Day of Manual Copy-Paste Admin</h3>
+            <p>Staff switch constantly between WhatsApp Web, Gmail, Excel rate cards, and PDF editors just to prepare and send a single quotation.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">03 / BLIND SPOTS</div>
+            <h3>Unsearchable Voice Notes &amp; PDFs</h3>
+            <p>Buyers and freight desks send English, Malayalam, and Hindi voice notes plus PDF Bills of Lading that never get indexed into company records.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">04 / WHY CHATGPT FAILS</div>
+            <h3>Generic AI Chatbots Live in an Isolated Tab</h3>
+            <p>ChatGPT and Grok cannot see your company WhatsApp, Gmail, or local Excel/PDF folders—and you cannot trust them with unapproved sends.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE PRODUCT SHOWCASE -->
+    <section id="product">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Live Product Walkthrough</div>
+          <h2>Everything your operations desk needs in one desktop icon</h2>
+          <p>Click through the real Lumus interface running on Windows, macOS, Linux, and mobile.</p>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="0">01 Unified Command Center</button>
+          <button class="tab-btn" data-tab="1">02 WhatsApp &amp; Email Threads</button>
+          <button class="tab-btn" data-tab="2">03 60-Second Multi-Account Setup</button>
+          <button class="tab-btn" data-tab="3">04 Company Memory &amp; Audit Log</button>
+        </div>
+
+        <div class="showcase-grid">
+          <div class="window-frame">
+            <div class="window-bar">
+              <div class="win-dots"><i></i><i></i><i></i></div>
+              <div class="win-title" id="showcaseTitle">Lumus — Unified Command Center</div>
+              <div style="width:44px;"></div>
+            </div>
+            <img id="showcaseImg" src="assets/02_workspace_overview.png" alt="Lumus Workspace Screenshot" />
+          </div>
+          <div class="showcase-points" id="showcasePoints"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROI CALCULATOR -->
+    <section id="roi">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Instant Payback Math</div>
+          <h2>Calculate what tool fragmentation costs your office</h2>
+          <p>Even before counting prevented missed orders, saving 1.5–2 hours/day across an export desk pays for Lumus in Week 1.</p>
+        </div>
+        <div class="roi-box">
+          <div>
+            <div class="slider-row">
+              <div class="slider-label"><span>Export / Operations Staff</span><span id="valStaff">6 staff</span></div>
+              <input id="rngStaff" type="range" min="2" max="25" value="6" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>Admin Hours Saved / Staff / Day</span><span id="valHours">1.5 hrs</span></div>
+              <input id="rngHours" type="range" min="0.5" max="3.5" step="0.5" value="1.5" />
+            </div>
+            <div class="slider-row" style="margin-bottom:0;">
+              <div class="slider-label"><span>Avg Monthly Salary per Staff</span><span id="valSalary">₹35,000</span></div>
+              <input id="rngSalary" type="range" min="15000" max="80000" step="5000" value="35000" />
+            </div>
+          </div>
+          <div class="roi-results">
+            <div>
+              <div class="roi-metric-label">Estimated Monthly Productivity Value Saved</div>
+              <div class="roi-metric-val" id="outSaved">₹39,375</div>
+            </div>
+            <div class="roi-sub-grid">
+              <div>
+                <div class="roi-metric-label">Hours Reclaimed / Mo</div>
+                <div class="roi-mini-val" id="outHours">234 hrs</div>
+              </div>
+              <div>
+                <div class="roi-metric-label">Lumus Pilot Cost</div>
+                <div class="roi-mini-val">₹40,000/mo</div>
+              </div>
+            </div>
+            <div style="font-size:12.5px;color:var(--muted);">
+              Plus stopping just <strong>1 missed export order</strong> typically saves ₹1,00,000–₹5,00,000+ in margin.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECURITY -->
+    <section id="security">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Enterprise Security &amp; Governance</div>
+          <h2>Your buyer lists &amp; price sheets never leave your office</h2>
+          <p>Engineered from the ground up with strict privilege separation so management stays in total control.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>100% On-Premise PC Option</h3>
+            <p>Installs directly on your office Windows PC as a standalone desktop icon. Your Excel rate cards and PDFs stay inside your building.</p>
+          </div>
+          <div class="card">
+            <h3>Human-in-the-Loop Approval</h3>
+            <p>Lumus drafts quotes, attaches PDFs/Excels, and prepares replies—nothing is ever sent until an employee clicks <strong>Approve</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>WhatsApp Anti-Ban Guard</h3>
+            <p>Built-in per-minute/hourly send caps, human-paced jitter, and exponential auto-reconnect protect your primary business WhatsApp number.</p>
+          </div>
+          <div class="card">
+            <h3>AES-256-GCM Encryption</h3>
+            <p>All credentials, OAuth tokens, and workspace state are encrypted at rest inside SQLite WAL with per-seat isolation.</p>
+          </div>
+          <div class="card">
+            <h3>Approved Folder Sandbox</h3>
+            <p>Strict realpath + symlink guard ensures Lumus can only touch the exact Quotes &amp; Shipments folders you explicitly approve.</p>
+          </div>
+          <div class="card">
+            <h3>Full Compliance Audit Log</h3>
+            <p>Every sync, generated quote, and approved WhatsApp or email send is timestamped and auditable by leadership.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Commercial Model</div>
+          <h2>Simple, high-ROI pricing built for B2B teams</h2>
+          <p>Start with a low-friction 30-day pilot installed directly on your office PC.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card featured">
+            <div>
+              <div class="card-num">FOUNDING PILOT · MOST POPULAR</div>
+              <h3>Company Operations Plan</h3>
+              <div class="price-tag" style="color:var(--accent);">₹40,000 <span style="font-size:15px;color:var(--muted);font-weight:500;">/ mo</span></div>
+              <div class="price-sub">Up to 10 seats · <strong>₹25,000 setup waived</strong> for founding pilots</div>
+              <ul class="price-list">
+                <li>On-prem Windows PC install or isolated HTTPS workspace</li>
+                <li>Multiple WhatsApp profiles + Multiple Gmail/Zoho/Outlook accounts</li>
+                <li>English / Malayalam / Hindi voice note transcription + images &amp; videos</li>
+                <li>PDF quotes, Excel trackers &amp; PPTX generation from approved folders</li>
+                <li>Gemini 2.5 Flash AI included + built-in WhatsApp anti-ban guard</li>
+                <li>Direct founder onboarding, 2 standard quote templates &amp; WhatsApp SLA</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%27m%20interested%20in%20the%20Lumus%20%E2%82%B940%2C000%2Fmo%20Company%20Operations%2030-day%20pilot." target="_blank" rel="noopener">
+              Book Founding Pilot Demo
+            </a>
+          </div>
+
+          <div class="price-card">
+            <div>
+              <div class="card-num" style="color:var(--green);">SCALE &amp; MULTI-BRANCH</div>
+              <h3>Enterprise &amp; Multi-Desk Plan</h3>
+              <div class="price-tag" style="color:var(--green);">₹65,000 <span style="font-size:15px;color:var(--muted);font-weight:500;">/ mo</span></div>
+              <div class="price-sub">Up to 25 seats · Priority SLA &amp; Dedicated Support</div>
+              <ul class="price-list">
+                <li>Everything in Operations + Gemini 2.5 Pro / Claude Sonnet tier</li>
+                <li>Dedicated isolated deployment, auto-reconnect health &amp; daily backups</li>
+                <li>Custom Tally / ERP / bespoke workflows (scoped via one-time fee)</li>
+                <li>Daily leadership digest &amp; full compliance audit logs</li>
+                <li>Priority on-call WhatsApp &amp; remote AnyDesk support</li>
+              </ul>
+            </div>
+            <a class="btn btn-green" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%27d%20like%20to%20discuss%20the%20Lumus%20Enterprise%20Plan%20(%E2%82%B965%2C000%2Fmo)." target="_blank" rel="noopener">
+              Talk to Founder on WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOUNDER CTA -->
+    <section style="padding-top:20px;">
+      <div class="container">
+        <div class="founder-card">
+          <div class="founder-info">
+            <h3>See Lumus running live on a real export workflow in 10 minutes.</h3>
+            <p>We'll walk through your actual WhatsApp + Gmail + Excel quoting flow and show how Lumus installs on your office PC in 60 seconds.</p>
+            <div class="founder-creds">Al Yamin Bin Haris · Founder, Lumus · NIT Rourkela · Former Robotics Software Intern, ISRO (HSFC)</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <a class="btn btn-primary" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20let%27s%20schedule%20a%2010-minute%20Lumus%20demo." target="_blank" rel="noopener">
+              WhatsApp +91 9074713467
+            </a>
+            <a class="btn btn-glass" href="mailto:alyaminbinharis@gmail.com?subject=Lumus%2010-Minute%20Demo%20Request">
+              Email Founder
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <div>© 2026 Lumus · AI Operations Workspace for Export &amp; B2B Teams</div>
+      <div>+91 9074713467 · alyaminbinharis@gmail.com</div>
+    </div>
+  </footer>
+
+  <script>
+    const tabsData = [
+      {
+        title: 'Lumus — Unified Command Center',
+        img: 'assets/02_workspace_overview.png',
+        points: [
+          { h: 'Smart Spam & Noise Triage', p: 'Auto-filters promos, OTPs, and group noise so urgent buyer RFQs and LC/BL emails stay pinned on top.' },
+          { h: 'Human-in-the-Loop Safety', p: 'Lumus drafts quotes, attaches PDFs/Excels, and prepares replies—nothing sends until staff click Approve.' },
+          { h: 'Sub-2-Second AI Execution', p: 'Powered by Gemini 2.5 Flash/Pro to summarize threads, read rate cards, and generate client-ready documents.' },
+        ],
+      },
+      {
+        title: 'Lumus — Full WhatsApp & Email Thread View',
+        img: 'assets/03_thread_view_wa.png',
+        points: [
+          { h: 'Zero Context Switching', p: 'Inspect complete WhatsApp history or drill into every Gmail/Zoho email per buyer in one screen.' },
+          { h: 'Inline Images, Videos, PDFs & Voice Notes', p: 'Plays voice notes with English/Malayalam/Hindi transcripts and loads older images, videos, and PDFs on demand.' },
+          { h: 'Direct Reply + File Attachments', p: 'Reply manually with attachments or click "Draft with Lumus" whenever AI assistance is needed.' },
+        ],
+      },
+      {
+        title: 'Lumus — 60-Second Multi-Account Setup',
+        img: 'assets/04_setup_onboarding.png',
+        points: [
+          { h: 'Multiple WhatsApp Profiles & Emails', p: 'One employee can link multiple WhatsApp numbers (Work, Export Desk) and multiple Gmail/Zoho/Outlook accounts.' },
+          { h: 'Branded Windows Desktop Icon', p: 'Installs on your office PC in 60 seconds and opens as a clean standalone desktop app—zero URLs to remember.' },
+          { h: '1-Click Approved Local Folders', p: 'Pick exact Quotes & Shipments folders via the native OS file manager so Lumus never touches private files.' },
+        ],
+      },
+      {
+        title: 'Lumus — Encrypted Company Memory & Audit Log',
+        img: 'assets/05_memory_audit_logs.png',
+        points: [
+          { h: 'Persistent Company Memory', p: 'Remembers buyer payment terms, preferred shipping lines, incoterms, and follow-up rules automatically.' },
+          { h: 'AES-256-GCM Encrypted Storage', p: 'Credentials and OAuth tokens are encrypted at rest inside SQLite WAL on your own office machine.' },
+          { h: 'Complete Compliance Audit Trail', p: 'Every sync, generated quote, and approved outbound message is logged with full timestamps for leadership.' },
+        ],
+      },
+    ];
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const showcaseImg = document.getElementById('showcaseImg');
+    const showcaseTitle = document.getElementById('showcaseTitle');
+    const showcasePoints = document.getElementById('showcasePoints');
+
+    function renderTab(idx) {
+      const t = tabsData[idx];
+      tabBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      showcaseImg.src = t.img;
+      showcaseTitle.textContent = t.title;
+      showcasePoints.innerHTML = t.points
+        .map((p) => `<div class="sp-item"><h4>${p.h}</h4><p>${p.p}</p></div>`)
+        .join('');
+    }
+    tabBtns.forEach((b) => b.addEventListener('click', () => renderTab(Number(b.dataset.tab))));
+    renderTab(0);
+
+    // Interactive ROI Calculator
+    const rngStaff = document.getElementById('rngStaff');
+    const rngHours = document.getElementById('rngHours');
+    const rngSalary = document.getElementById('rngSalary');
+
+    function updateRoi() {
+      const staff = Number(rngStaff.value);
+      const hrs = Number(rngHours.value);
+      const salary = Number(rngSalary.value);
+      document.getElementById('valStaff').textContent = `${staff} staff`;
+      document.getElementById('valHours').textContent = `${hrs} hrs`;
+      document.getElementById('valSalary').textContent = `₹${salary.toLocaleString('en-IN')}`;
+
+      const monthlyHours = Math.round(staff * hrs * 26);
+      const hourlyRate = salary / (26 * 8);
+      const monthlySaved = Math.round(monthlyHours * hourlyRate);
+      document.getElementById('outHours').textContent = `${monthlyHours.toLocaleString('en-IN')} hrs`;
+      document.getElementById('outSaved').textContent = `₹${monthlySaved.toLocaleString('en-IN')}`;
+    }
+    [rngStaff, rngHours, rngSalary].forEach((r) => r.addEventListener('input', updateRoi));
+    updateRoi();
+  </script>
+</body>
+</html>
