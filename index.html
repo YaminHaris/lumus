@@ -777,7 +777,7 @@
       document.getElementById('chkStep2').style.display = 'block';
     });
 
-    function confirmUtrPayment() {
+    async function confirmUtrPayment() {
       const utr = document.getElementById('chkUtr').value.trim();
       const errEl = document.getElementById('chkUtrStatus');
       if (utr.length < 8) {
@@ -785,13 +785,31 @@
         return;
       }
       errEl.textContent = '';
-      closeCheckout();
       const o = currentOrder || {};
+
+      // If Cloudflare Worker relay is configured, send directly to Yamin's 1-tap Telegram Approve bot
+      if (LUMUS_BILLING_CONFIG.workerUrl) {
+        try {
+          await fetch(`${LUMUS_BILLING_CONFIG.workerUrl.replace(/\/+$/, '')}/v1/billing/utr`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...o, utr }),
+          });
+          closeCheckout();
+          document.getElementById('paidSubText').innerHTML = `Your UPI UTR has been sent for instant verification. Within 2–5 minutes, we'll email <strong>Lumus-Installer-Bundle.zip</strong> + setup instructions directly to <strong>${o.email || 'your email'}</strong>.`;
+          document.getElementById('paidLicenseKey').textContent = `UTR ${utr} · Sent for 1-Tap Approval`;
+          document.getElementById('paidModal').classList.add('open');
+          return;
+        } catch {
+          // Fall through to WhatsApp backup
+        }
+      }
+
+      closeCheckout();
       const msg = `Lumus Payment Confirmed!\nCompany: ${o.company || ''}\nName: ${o.name || ''}\nEmail: ${o.email || ''}\nPhone: ${o.phone || ''}\nPlan: ${o.plan || selectedPlan} (Rs ${o.amount || 40000}/mo)\nUPI UTR: ${utr}`;
       document.getElementById('paidSubText').innerHTML = `Once your UPI UTR is verified (usually 2–5 minutes), we'll email <strong>Lumus-Installer-Bundle.zip</strong> + setup instructions directly to <strong>${o.email || 'your email'}</strong>.`;
       document.getElementById('paidLicenseKey').textContent = `UTR ${utr} · Confirmation Email Queued`;
       document.getElementById('paidModal').classList.add('open');
-      // Open pre-filled WhatsApp confirmation in new tab so Yamin receives instant UTR notification
       window.open(`https://wa.me/919074713467?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
