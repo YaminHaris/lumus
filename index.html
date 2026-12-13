@@ -235,6 +235,28 @@
     }
     .foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(3, 6, 12, 0.82); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      max-width: 480px; width: 100%; background: #0c1220;
+      border: 1px solid rgba(56, 189, 248, 0.38); border-radius: 18px;
+      padding: 28px; box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-close { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; text-align: left; }
+    .field label { font-size: 12.5px; color: #cbd5e1; font-weight: 600; }
+    .field input {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .pay-note { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+
     @media (max-width: 860px) {
       .nav-links { display: none; }
       .grid-2, .grid-3, .showcase-grid, .roi-box, .pricing-grid { grid-template-columns: 1fr; }
@@ -256,9 +278,9 @@
         <a href="#security">Security</a>
         <a href="#pricing">Pricing</a>
       </nav>
-      <a class="btn btn-primary" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%27d%20like%20to%20book%20a%2010-minute%20live%20demo%20of%20Lumus%20for%20our%20team." target="_blank" rel="noopener">
-        Book 10-Min Demo
-      </a>
+      <button type="button" class="btn btn-primary" onclick="openCheckout('operations')">
+        Start 30-Day Pilot
+      </button>
     </div>
   </header>
 
@@ -272,15 +294,15 @@
           One encrypted desktop &amp; mobile workspace unifying multiple WhatsApp profiles, Gmail/Zoho inboxes, English/Malayalam/Hindi voice notes, and PDF/Excel quote generation — with <strong>100% human approval</strong> before anything is sent.
         </p>
         <div class="hero-ctas">
-          <a class="btn btn-primary" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%27d%20like%20to%20book%20a%2010-minute%20live%20demo%20of%20Lumus." target="_blank" rel="noopener">
-            Book 10-Min Live Demo (WhatsApp)
-          </a>
+          <button type="button" class="btn btn-primary" onclick="openCheckout('operations')">
+            Start 30-Day Pilot — ₹40,000/mo
+          </button>
           <a class="btn btn-glass" href="decks/Lumus_Executive_Deck.pdf" target="_blank" rel="noopener">
             Download Executive Deck (PDF)
           </a>
         </div>
         <div class="hero-meta-link">
-          Prefer Malayalam? <a href="decks/Lumus_Deck_Malayalam.pdf" target="_blank" rel="noopener">Download Malayalam Deck (PDF)</a>
+          Prefer Malayalam? <a href="decks/Lumus_Deck_Malayalam.pdf" target="_blank" rel="noopener">Download Malayalam Deck</a> · Want a quick walkthrough first? <a href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%27d%20like%20a%2010-minute%20live%20demo%20of%20Lumus." target="_blank" rel="noopener">Book 10-Min Demo</a>
         </div>
 
         <div class="trust-strip">
@@ -473,9 +495,9 @@
                 <li>Direct founder onboarding, 2 standard quote templates &amp; WhatsApp SLA</li>
               </ul>
             </div>
-            <a class="btn btn-primary" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%27m%20interested%20in%20the%20Lumus%20%E2%82%B940%2C000%2Fmo%20Company%20Operations%2030-day%20pilot." target="_blank" rel="noopener">
-              Book Founding Pilot Demo
-            </a>
+            <button type="button" class="btn btn-primary" onclick="openCheckout('operations')">
+              Subscribe Online — ₹40,000 / mo
+            </button>
           </div>
 
           <div class="price-card">
@@ -492,9 +514,9 @@
                 <li>Priority on-call WhatsApp &amp; remote AnyDesk support</li>
               </ul>
             </div>
-            <a class="btn btn-green" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%27d%20like%20to%20discuss%20the%20Lumus%20Enterprise%20Plan%20(%E2%82%B965%2C000%2Fmo)." target="_blank" rel="noopener">
-              Talk to Founder on WhatsApp
-            </a>
+            <button type="button" class="btn btn-green" onclick="openCheckout('enterprise')">
+              Subscribe Enterprise — ₹65,000 / mo
+            </button>
           </div>
         </div>
       </div>
@@ -528,6 +550,57 @@
       <div>+91 9074713467 · alyaminbinharis@gmail.com</div>
     </div>
   </footer>
+
+  <!-- SELF-SERVE SUBSCRIPTION CHECKOUT MODAL -->
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="card-num" style="margin-bottom:2px;">INSTANT ACTIVATION</div>
+          <h3 id="chkPlanTitle" style="font-size:19px;">Company Operations Plan</h3>
+        </div>
+        <button type="button" class="modal-close" onclick="closeCheckout()">&times;</button>
+      </div>
+      <div id="chkPlanPrice" style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:800;color:var(--accent);margin-bottom:14px;">₹40,000 / mo</div>
+      <form id="checkoutForm">
+        <div class="field">
+          <label>Company Name</label>
+          <input id="chkCompany" type="text" placeholder="e.g. Bismi Cashew Company" required />
+        </div>
+        <div class="field">
+          <label>Your Name</label>
+          <input id="chkName" type="text" placeholder="Full name" required />
+        </div>
+        <div class="field">
+          <label>Work Email (license &amp; GST invoice sent here)</label>
+          <input id="chkEmail" type="email" placeholder="director@company.com" required />
+        </div>
+        <div class="field">
+          <label>Phone / WhatsApp Number</label>
+          <input id="chkPhone" type="tel" placeholder="+91 98470 XXXXX" required />
+        </div>
+        <div id="chkStatus" style="font-size:13px;color:var(--accent);margin-bottom:10px;"></div>
+        <button id="chkSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;">
+          Pay Securely (UPI / Card / NetBanking)
+        </button>
+        <div class="pay-note">Cancel anytime · Automated license key &amp; Windows installer delivered immediately after payment.</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- POST-PAYMENT LICENSE ACTIVATED MODAL -->
+  <div id="paidModal" class="modal-backdrop">
+    <div class="modal-card" style="text-align:center;">
+      <div class="card-num" style="color:var(--green);">PAYMENT CONFIRMED</div>
+      <h3 style="font-size:22px;margin-bottom:10px;">Welcome to Lumus!</h3>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">Your subscription is active. Copy your license key and download the Windows installer below:</p>
+      <div id="paidLicenseKey" style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;background:#05070c;border:1px solid var(--accent);padding:12px;border-radius:10px;color:var(--accent);margin-bottom:18px;">Activating license…</div>
+      <a class="btn btn-primary" style="width:100%;margin-bottom:10px;" href="https://github.com/YaminHaris/lumus-releases/releases/latest/download/Lumus-Installer-Bundle.zip">
+        Download Lumus Windows Installer (.zip)
+      </a>
+      <button type="button" class="btn btn-glass" style="width:100%;" onclick="document.getElementById('paidModal').classList.remove('open')">Close</button>
+    </div>
+  </div>
 
   <script>
     const tabsData = [
@@ -607,6 +680,94 @@
     }
     [rngStaff, rngHours, rngSalary].forEach((r) => r.addEventListener('input', updateRoi));
     updateRoi();
+
+    // --- Self-Serve Subscription & Razorpay Checkout ---
+    // Configure either your Cloudflare Worker URL (full auto-license + auto-kill-switch)
+    // OR paste direct Razorpay Payment Page links below for instant checkout:
+    const LUMUS_BILLING_CONFIG = {
+      workerUrl: '', // e.g. 'https://lumus-cloud-proxy.<you>.workers.dev'
+      razorpayLinks: {
+        operations: '', // e.g. 'https://rzp.io/l/lumus-operations-40k'
+        enterprise: '', // e.g. 'https://rzp.io/l/lumus-enterprise-65k'
+      },
+    };
+
+    let selectedPlan = 'operations';
+    function openCheckout(plan) {
+      selectedPlan = plan === 'enterprise' ? 'enterprise' : 'operations';
+      document.getElementById('chkPlanTitle').textContent =
+        selectedPlan === 'enterprise' ? 'Enterprise & Multi-Desk Plan (25 Seats)' : 'Company Operations Plan (10 Seats · 30-Day Pilot)';
+      document.getElementById('chkPlanPrice').textContent =
+        selectedPlan === 'enterprise' ? '₹65,000 / mo' : '₹40,000 / mo';
+      document.getElementById('chkStatus').textContent = '';
+      document.getElementById('checkoutModal').classList.add('open');
+    }
+    function closeCheckout() {
+      document.getElementById('checkoutModal').classList.remove('open');
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const company = document.getElementById('chkCompany').value.trim();
+      const name = document.getElementById('chkName').value.trim();
+      const email = document.getElementById('chkEmail').value.trim();
+      const phone = document.getElementById('chkPhone').value.trim();
+      const statusEl = document.getElementById('chkStatus');
+      const btn = document.getElementById('chkSubmitBtn');
+
+      // 1. Direct Razorpay Payment Link mode (if configured)
+      const directLink = LUMUS_BILLING_CONFIG.razorpayLinks[selectedPlan];
+      if (directLink) {
+        const sep = directLink.includes('?') ? '&' : '?';
+        window.location.href = `${directLink}${sep}email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone)}`;
+        return;
+      }
+
+      // 2. Full Cloudflare Worker Razorpay API mode (auto-creates subscription + auto-provisions license key)
+      if (LUMUS_BILLING_CONFIG.workerUrl) {
+        btn.disabled = true;
+        statusEl.textContent = 'Creating secure Razorpay checkout session…';
+        try {
+          const res = await fetch(`${LUMUS_BILLING_CONFIG.workerUrl.replace(/\/+$/, '')}/v1/billing/checkout`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan: selectedPlan, company, name, email, phone }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.checkoutUrl) throw new Error(data.error || 'Checkout unavailable.');
+          window.location.href = data.checkoutUrl;
+          return;
+        } catch (err) {
+          statusEl.textContent = err.message;
+          btn.disabled = false;
+          return;
+        }
+      }
+
+      // 3. Fallback before Razorpay KYC finishes: instant invoice & UPI activation request via email
+      const priceLabel = selectedPlan === 'enterprise' ? 'Rs. 65,000/mo' : 'Rs. 40,000/mo';
+      const subj = `Lumus Subscription Activation — ${company} (${priceLabel})`;
+      const body = `Company: ${company}\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nPlan: ${selectedPlan} (${priceLabel})\n\nPlease send our Razorpay/UPI subscription link & Lumus license key.`;
+      statusEl.textContent = 'Opening instant invoice & payment link request…';
+      window.location.href = `mailto:alyaminbinharis@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    });
+
+    // Handle post-payment redirect (?paid=1&ref=...)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('paid') === '1') {
+      document.getElementById('paidModal').classList.add('open');
+      const ref = params.get('ref');
+      if (ref && LUMUS_BILLING_CONFIG.workerUrl) {
+        fetch(`${LUMUS_BILLING_CONFIG.workerUrl.replace(/\/+$/, '')}/v1/billing/status?ref=${encodeURIComponent(ref)}`)
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.ready && d.key) {
+              document.getElementById('paidLicenseKey').textContent = d.key;
+            }
+          })
+          .catch(() => {});
+      }
+    }
   </script>
 </body>
 </html>
