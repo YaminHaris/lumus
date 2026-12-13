@@ -617,15 +617,15 @@
     </div>
   </div>
 
-  <!-- POST-PAYMENT LICENSE ACTIVATED MODAL -->
+  <!-- POST-PAYMENT CONFIRMATION MODAL -->
   <div id="paidModal" class="modal-backdrop">
     <div class="modal-card" style="text-align:center;">
-      <div class="card-num" style="color:var(--green);">PAYMENT CONFIRMED</div>
-      <h3 style="font-size:22px;margin-bottom:10px;">Welcome to Lumus!</h3>
-      <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">Your subscription is active. Copy your license key and download the Windows installer below:</p>
-      <div id="paidLicenseKey" style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;background:#05070c;border:1px solid var(--accent);padding:12px;border-radius:10px;color:var(--accent);margin-bottom:18px;">Activating license…</div>
-      <a class="btn btn-primary" style="width:100%;margin-bottom:10px;" href="https://github.com/YaminHaris/lumus-releases/releases/latest/download/Lumus-Installer-Bundle.zip">
-        Download Lumus Windows Installer (.zip)
+      <div class="card-num" style="color:var(--green);">PAYMENT SUBMITTED</div>
+      <h3 style="font-size:22px;margin-bottom:10px;">We're Sending Your Installer!</h3>
+      <p id="paidSubText" style="color:var(--muted);font-size:14px;margin-bottom:16px;">Once your UPI UTR is verified (usually within 2–5 minutes), we'll email <strong>Lumus-Installer-Bundle.zip</strong> + your 60-second setup guide directly to your work email.</p>
+      <div id="paidLicenseKey" style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;background:#05070c;border:1px solid var(--accent);padding:12px;border-radius:10px;color:var(--accent);margin-bottom:18px;">Verifying UTR…</div>
+      <a class="btn btn-primary" style="width:100%;margin-bottom:10px;" href="https://wa.me/919074713467?text=Hi%20Yamin%2C%20I%20just%20submitted%20my%20Lumus%20UPI%20payment%20UTR." target="_blank" rel="noopener">
+        Need Instant Onboarding? Message on WhatsApp
       </a>
       <button type="button" class="btn btn-glass" style="width:100%;" onclick="document.getElementById('paidModal').classList.remove('open')">Close</button>
     </div>
@@ -788,7 +788,8 @@
       closeCheckout();
       const o = currentOrder || {};
       const msg = `Lumus Payment Confirmed!\nCompany: ${o.company || ''}\nName: ${o.name || ''}\nEmail: ${o.email || ''}\nPhone: ${o.phone || ''}\nPlan: ${o.plan || selectedPlan} (Rs ${o.amount || 40000}/mo)\nUPI UTR: ${utr}`;
-      document.getElementById('paidLicenseKey').textContent = `UTR ${utr} Submitted — Verifying & Activating (+91 9074713467)`;
+      document.getElementById('paidSubText').innerHTML = `Once your UPI UTR is verified (usually 2–5 minutes), we'll email <strong>Lumus-Installer-Bundle.zip</strong> + setup instructions directly to <strong>${o.email || 'your email'}</strong>.`;
+      document.getElementById('paidLicenseKey').textContent = `UTR ${utr} · Confirmation Email Queued`;
       document.getElementById('paidModal').classList.add('open');
       // Open pre-filled WhatsApp confirmation in new tab so Yamin receives instant UTR notification
       window.open(`https://wa.me/919074713467?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
