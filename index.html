@@ -685,10 +685,10 @@
     // Configure either your Cloudflare Worker URL (full auto-license + auto-kill-switch)
     // OR paste direct Razorpay Payment Page links below for instant checkout:
     const LUMUS_BILLING_CONFIG = {
-      workerUrl: '', // e.g. 'https://lumus-cloud-proxy.<you>.workers.dev'
+      workerUrl: '', // Optional Cloudflare Worker URL for automated KV license provisioning
       razorpayLinks: {
-        operations: '', // e.g. 'https://rzp.io/l/lumus-operations-40k'
-        enterprise: '', // e.g. 'https://rzp.io/l/lumus-enterprise-65k'
+        operations: 'https://rzp.io/rzp/E75Z6ElY',
+        enterprise: 'https://rzp.io/rzp/76hWFsdu',
       },
     };
 
@@ -766,6 +766,8 @@
             }
           })
           .catch(() => {});
+      } else {
+        document.getElementById('paidLicenseKey').textContent = 'Payment Confirmed — Onboarding Active (+91 9074713467)';
       }
     }
   </script>
