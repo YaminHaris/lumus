@@ -687,8 +687,8 @@
     const LUMUS_BILLING_CONFIG = {
       workerUrl: '', // Optional Cloudflare Worker URL for automated KV license provisioning
       razorpayLinks: {
-        operations: 'https://rzp.io/rzp/E75Z6ElY',
-        enterprise: 'https://rzp.io/rzp/76hWFsdu',
+        operations: 'https://pages.razorpay.com/pl_UBYF0KVPsxUrfO/view',
+        enterprise: 'https://pages.razorpay.com/pl_UBYHoTvYUUoQVA/view',
       },
     };
 
@@ -719,7 +719,7 @@
       const directLink = LUMUS_BILLING_CONFIG.razorpayLinks[selectedPlan];
       if (directLink) {
         const sep = directLink.includes('?') ? '&' : '?';
-        window.location.href = `${directLink}${sep}email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone)}`;
+        window.location.href = `${directLink}${sep}email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone)}&company_name=${encodeURIComponent(company)}`;
         return;
       }
 
