@@ -563,27 +563,56 @@
       </div>
       <div id="chkPlanPrice" style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:800;color:var(--accent);margin-bottom:14px;">₹40,000 / mo</div>
       <form id="checkoutForm">
-        <div class="field">
-          <label>Company Name</label>
-          <input id="chkCompany" type="text" placeholder="e.g. Bismi Cashew Company" required />
+        <div id="chkStep1">
+          <div class="field">
+            <label>Company Name</label>
+            <input id="chkCompany" type="text" placeholder="e.g. Bismi Cashew Company" required />
+          </div>
+          <div class="field">
+            <label>Your Name</label>
+            <input id="chkName" type="text" placeholder="Full name" required />
+          </div>
+          <div class="field">
+            <label>Work Email (license &amp; invoice sent here)</label>
+            <input id="chkEmail" type="email" placeholder="director@company.com" required />
+          </div>
+          <div class="field">
+            <label>Phone / WhatsApp Number</label>
+            <input id="chkPhone" type="tel" placeholder="+91 98470 XXXXX" required />
+          </div>
+          <div id="chkStatus" style="font-size:13px;color:var(--accent);margin-bottom:10px;"></div>
+          <button id="chkSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;">
+            Continue to UPI Payment
+          </button>
+          <div class="pay-note">Zero gateway fees · Instant UPI QR (GPay / PhonePe / Paytm / Any Bank App)</div>
         </div>
-        <div class="field">
-          <label>Your Name</label>
-          <input id="chkName" type="text" placeholder="Full name" required />
+
+        <div id="chkStep2" style="display:none;text-align:center;">
+          <div style="background:#ffffff;padding:14px;border-radius:14px;display:inline-block;margin-bottom:12px;">
+            <img id="upiQrImg" alt="Lumus UPI QR Code" style="width:200px;height:200px;display:block;" />
+          </div>
+          <div style="font-size:13px;color:#cbd5e1;margin-bottom:6px;">
+            Scan with <strong>GPay / PhonePe / Paytm</strong> or pay to UPI ID:
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
+            <code id="upiIdCode" style="font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent);background:#05070c;padding:6px 10px;border-radius:8px;border:1px solid var(--border);">yaminharis2@okicici</code>
+            <button type="button" class="btn btn-glass" style="padding:6px 12px;font-size:12px;" onclick="copyUpiId()">Copy</button>
+          </div>
+          <a id="upiDeepLink" href="#" class="btn btn-glass" style="width:100%;margin-bottom:14px;font-size:13px;">
+            Open UPI App on Mobile
+          </a>
+          <div class="field">
+            <label>Enter 12-Digit UTR / Transaction Reference ID</label>
+            <input id="chkUtr" type="text" placeholder="e.g. 434812345678" minlength="8" />
+          </div>
+          <div id="chkUtrStatus" style="font-size:12.5px;color:#f87171;margin-bottom:8px;text-align:left;"></div>
+          <button type="button" class="btn btn-green" style="width:100%;margin-bottom:8px;" onclick="confirmUtrPayment()">
+            Confirm Payment &amp; Unlock Installer
+          </button>
+          <button type="button" class="btn btn-glass" style="width:100%;font-size:12.5px;" onclick="backToStep1()">
+            ← Back to Details
+          </button>
         </div>
-        <div class="field">
-          <label>Work Email (license &amp; GST invoice sent here)</label>
-          <input id="chkEmail" type="email" placeholder="director@company.com" required />
-        </div>
-        <div class="field">
-          <label>Phone / WhatsApp Number</label>
-          <input id="chkPhone" type="tel" placeholder="+91 98470 XXXXX" required />
-        </div>
-        <div id="chkStatus" style="font-size:13px;color:var(--accent);margin-bottom:10px;"></div>
-        <button id="chkSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;">
-          Pay Securely (UPI / Card / NetBanking)
-        </button>
-        <div class="pay-note">Cancel anytime · Automated license key &amp; Windows installer delivered immediately after payment.</div>
       </form>
     </div>
   </div>
@@ -681,18 +710,20 @@
     [rngStaff, rngHours, rngSalary].forEach((r) => r.addEventListener('input', updateRoi));
     updateRoi();
 
-    // --- Self-Serve Subscription & Razorpay Checkout ---
-    // Configure either your Cloudflare Worker URL (full auto-license + auto-kill-switch)
-    // OR paste direct Razorpay Payment Page links below for instant checkout:
+    // --- Self-Serve Subscription Checkout (Live UPI QR + Optional Razorpay/Worker) ---
     const LUMUS_BILLING_CONFIG = {
+      upiId: 'yaminharis2@okicici',
+      payeeName: 'Lumus AI Operations',
       workerUrl: '', // Optional Cloudflare Worker URL for automated KV license provisioning
       razorpayLinks: {
-        operations: '', // Pending fresh Razorpay/Cashfree account (old account PZkh5AvzEoRTya deactivated)
+        operations: '',
         enterprise: '',
       },
     };
 
     let selectedPlan = 'operations';
+    let currentOrder = null;
+
     function openCheckout(plan) {
       selectedPlan = plan === 'enterprise' ? 'enterprise' : 'operations';
       document.getElementById('chkPlanTitle').textContent =
@@ -700,10 +731,24 @@
       document.getElementById('chkPlanPrice').textContent =
         selectedPlan === 'enterprise' ? '₹65,000 / mo' : '₹40,000 / mo';
       document.getElementById('chkStatus').textContent = '';
+      document.getElementById('chkUtrStatus').textContent = '';
+      document.getElementById('chkStep1').style.display = 'block';
+      document.getElementById('chkStep2').style.display = 'none';
       document.getElementById('checkoutModal').classList.add('open');
     }
     function closeCheckout() {
       document.getElementById('checkoutModal').classList.remove('open');
+    }
+    function backToStep1() {
+      document.getElementById('chkStep2').style.display = 'none';
+      document.getElementById('chkStep1').style.display = 'block';
+    }
+    function copyUpiId() {
+      navigator.clipboard?.writeText(LUMUS_BILLING_CONFIG.upiId);
+      const codeEl = document.getElementById('upiIdCode');
+      const orig = codeEl.textContent;
+      codeEl.textContent = 'Copied!';
+      setTimeout(() => { codeEl.textContent = orig; }, 1200);
     }
 
     document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
@@ -712,10 +757,10 @@
       const name = document.getElementById('chkName').value.trim();
       const email = document.getElementById('chkEmail').value.trim();
       const phone = document.getElementById('chkPhone').value.trim();
-      const statusEl = document.getElementById('chkStatus');
-      const btn = document.getElementById('chkSubmitBtn');
+      const amount = selectedPlan === 'enterprise' ? 65000 : 40000;
+      currentOrder = { company, name, email, phone, plan: selectedPlan, amount };
 
-      // 1. Direct Razorpay Payment Link mode (if configured)
+      // 1. Optional direct Razorpay link mode
       const directLink = LUMUS_BILLING_CONFIG.razorpayLinks[selectedPlan];
       if (directLink) {
         const sep = directLink.includes('?') ? '&' : '?';
@@ -723,34 +768,31 @@
         return;
       }
 
-      // 2. Full Cloudflare Worker Razorpay API mode (auto-creates subscription + auto-provisions license key)
-      if (LUMUS_BILLING_CONFIG.workerUrl) {
-        btn.disabled = true;
-        statusEl.textContent = 'Creating secure Razorpay checkout session…';
-        try {
-          const res = await fetch(`${LUMUS_BILLING_CONFIG.workerUrl.replace(/\/+$/, '')}/v1/billing/checkout`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ plan: selectedPlan, company, name, email, phone }),
-          });
-          const data = await res.json();
-          if (!res.ok || !data.checkoutUrl) throw new Error(data.error || 'Checkout unavailable.');
-          window.location.href = data.checkoutUrl;
-          return;
-        } catch (err) {
-          statusEl.textContent = err.message;
-          btn.disabled = false;
-          return;
-        }
-      }
-
-      // 3. Fallback before Razorpay KYC finishes: instant invoice & UPI activation request via email
-      const priceLabel = selectedPlan === 'enterprise' ? 'Rs. 65,000/mo' : 'Rs. 40,000/mo';
-      const subj = `Lumus Subscription Activation — ${company} (${priceLabel})`;
-      const body = `Company: ${company}\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nPlan: ${selectedPlan} (${priceLabel})\n\nPlease send our Razorpay/UPI subscription link & Lumus license key.`;
-      statusEl.textContent = 'Opening instant invoice & payment link request…';
-      window.location.href = `mailto:alyaminbinharis@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      // 2. Live Direct UPI QR Checkout (0% fees, instant scan)
+      const note = `Lumus ${selectedPlan === 'enterprise' ? 'Enterprise' : 'Pilot'} - ${company}`.slice(0, 50);
+      const upiUri = `upi://pay?pa=${encodeURIComponent(LUMUS_BILLING_CONFIG.upiId)}&pn=${encodeURIComponent(LUMUS_BILLING_CONFIG.payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
+      document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(upiUri)}`;
+      document.getElementById('upiDeepLink').href = upiUri;
+      document.getElementById('chkStep1').style.display = 'none';
+      document.getElementById('chkStep2').style.display = 'block';
     });
+
+    function confirmUtrPayment() {
+      const utr = document.getElementById('chkUtr').value.trim();
+      const errEl = document.getElementById('chkUtrStatus');
+      if (utr.length < 8) {
+        errEl.textContent = 'Please enter your 12-digit UPI UTR / Reference ID to verify payment.';
+        return;
+      }
+      errEl.textContent = '';
+      closeCheckout();
+      const o = currentOrder || {};
+      const msg = `Lumus Payment Confirmed!\nCompany: ${o.company || ''}\nName: ${o.name || ''}\nEmail: ${o.email || ''}\nPhone: ${o.phone || ''}\nPlan: ${o.plan || selectedPlan} (Rs ${o.amount || 40000}/mo)\nUPI UTR: ${utr}`;
+      document.getElementById('paidLicenseKey').textContent = `UTR ${utr} Submitted — Verifying & Activating (+91 9074713467)`;
+      document.getElementById('paidModal').classList.add('open');
+      // Open pre-filled WhatsApp confirmation in new tab so Yamin receives instant UTR notification
+      window.open(`https://wa.me/919074713467?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
 
     // Handle post-payment redirect (?paid=1&ref=...)
     const params = new URLSearchParams(window.location.search);
